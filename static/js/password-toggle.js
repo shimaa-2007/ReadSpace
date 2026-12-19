@@ -1,18 +1,40 @@
-    document.addEventListener('DOMContentLoaded', function () {
+/*
+ * "Show password" checkbox for the sign-up and login forms.
+ * Pure interface behavior: it only switches the input type of the password
+ * fields in the same form as the checkbox.
+ */
+(function () {
+  function init() {
     const checkbox = document.getElementById('show-password');
-    if (!checkbox) return;
+    if (!checkbox || !checkbox.form) return;
 
-    const fields = document.querySelectorAll('input[name="password"], input[name="confirmPassword"]');
+    const form = checkbox.form;
+    const fields = Array.prototype.slice.call(
+      form.querySelectorAll('input[type="password"]')
+    );
+    if (fields.length === 0) return;
+
+    function setVisible(visible) {
+      fields.forEach(function (field) {
+        field.type = visible ? 'text' : 'password';
+      });
+    }
 
     checkbox.addEventListener('change', function () {
-        fields.forEach(function (field) {
-        field.type = checkbox.checked ? 'text' : 'password';
-        });
+      setVisible(checkbox.checked);
     });
 
-    // validation.js trims non-password fields, so switch back before submit
-    document.addEventListener('submit', function () {
-        checkbox.checked = false;
-        fields.forEach(function (field) { field.type = 'password'; });
-    }, true);
+    // Hide the passwords again when the form is sent, so the browser does not
+    // treat them as plain text fields (autocomplete, trimming rules).
+    form.addEventListener('submit', function () {
+      checkbox.checked = false;
+      setVisible(false);
     });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign Up | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/2-Authentication.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="signup-heading">
+    <h1 id="signup-heading">Create an account</h1>
+    <p>Join the library to browse and borrow books.</p>
+
+    <form id="signup-form" method="post" action="{% url 'accounts:signup' %}"
+          data-username-check-url="{% url 'accounts:check_username' %}"
+          data-email-check-url="{% url 'accounts:check_email' %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div>
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        <small class="help-text">{{ form.username.help_text }}</small>
+        {{ form.username.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+        {{ form.role }}
+        {{ form.role.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+        {{ form.password1 }}
+        <small class="help-text">{{ form.password1.help_text }}</small>
+        {{ form.password1.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+      </div>
+
+      <div>
+        <label class="show-password" for="show-password">
+          <input type="checkbox" id="show-password">
+          Show passwords
+        </label>
+      </div>
+
+      <button type="submit">Sign up</button>
+    </form>
+  </section>
+
+  <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/validation.js' %}"></script>
+  <script src="{% static 'js/password-toggle.js' %}"></script>
+  <script src="{% static 'js/signup.js' %}"></script>
+{% endblock %}

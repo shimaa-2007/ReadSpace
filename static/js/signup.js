@@ -1,47 +1,32 @@
-const signupForm = document.getElementById('signup-form');
-const signupMessage = document.getElementById('form-message');
+/*
+ * Sign-up page (templates/accounts/signup.html).
+ *
+ * Client-side checks only: the Django SignUpForm re-checks every rule on the
+ * server, and its answer is final. The form submits normally to Django; this
+ * file never creates accounts, hashes passwords or stores any data.
+ */
+(function () {
+  const form = document.getElementById('signup-form');
+  if (!form) return;
 
-// Create default admin account if it doesn't exist
-async function createDefaultAdmin() {
-    const users = getAll('users');
-    const adminExists = users.some(function (user) {
-        return user.username === 'admin';
-    });
+  initValidation(form);
 
-    if (!adminExists) {
-        const passwordHash = await hashPassword('Admin123');
-        insert('users', {
-            username: 'admin',
-            email: 'admin@library.com',
-            password: passwordHash,
-            role: 'admin'
-        });
-    }
-}
-createDefaultAdmin();
+  // Uniqueness needs stored data, so ask the server ({"taken": true|false}).
+  addAvailabilityRule(
+    form.elements.username,
+    form.dataset.usernameCheckUrl,
+    'username',
+    'This username is already taken.'
+  );
+  addAvailabilityRule(
+    form.elements.email,
+    form.dataset.emailCheckUrl,
+    'email',
+    'This email is already registered.'
+  );
 
-initSignupValidation(signupForm);
+  // Comparing two fields is something HTML5 attributes cannot express.
+  addPasswordMatchRule(form.elements.password1, form.elements.password2);
 
-signupForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-
-    clearMessage(signupMessage);
-    if (!validateForm(signupForm)) {
-        return;
-    }
-
-    const values = getFormValues(signupForm);
-    const passwordHash = await hashPassword(values.password);
-
-    const role = document.getElementById('role').value;
-
-    // Save new user
-    insert('users', {
-        username: values.username,
-        email: values.email,
-        password: passwordHash,
-        role: role
-    });
-
-    location.href = '3-login.html?registered=1';
-});
+  initSubmitValidation(form);
+})();
