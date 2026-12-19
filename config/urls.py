@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Member 1: signup, login, logout and the {'taken': bool} AJAX checks.
     path('accounts/', include('accounts.urls')),
+     path("", include("library.urls")),
 ]
