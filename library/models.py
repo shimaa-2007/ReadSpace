@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import MinLengthValidator, RegexValidator
+from django.core.validators import MinLengthValidator, MaxLengthValidator, RegexValidator
 from django.db import models
 
 
@@ -34,7 +34,10 @@ class Book(models.Model):
     )
     description = models.TextField(
         max_length=500,
-        validators=[MinLengthValidator(20)],
+        validators=[
+            MinLengthValidator(20),
+            MaxLengthValidator(500),
+        ],
     )
     status = models.CharField(
         max_length=20,
