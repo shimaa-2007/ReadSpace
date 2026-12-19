@@ -135,3 +135,54 @@ form select {
 .show-password input {
     width: auto;
 }
+
+
+/* ---- Phase 3: Django form errors and :valid / :invalid feedback ---- */
+form label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+form label.show-password {
+    display: flex;
+    font-weight: 400;
+}
+
+.help-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #5b6b6c;
+}
+
+/* {{ field.errors }} and {{ form.non_field_errors }} render ul.errorlist */
+.errorlist {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    color: #a12626;
+    background-color: #fdecec;
+    font-size: 0.9rem;
+}
+
+.errorlist.nonfield {
+    margin: 0 0 15px;
+    text-align: center;
+}
+
+/* Only colour fields once the user has typed something */
+form input:not([type="checkbox"]):not(:placeholder-shown):valid,
+form select:valid {
+    border-color: #1f6b3b;
+}
+
+form input:not([type="checkbox"]):not(:placeholder-shown):invalid {
+    border-color: #a12626;
+    background-color: #fff8f8;
+}
+
+form input:not([type="checkbox"]):not(:placeholder-shown):invalid:focus {
+    outline-color: #a12626;
+}

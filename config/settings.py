@@ -55,6 +55,12 @@ ROOT_URLCONF = 'config.urls'
 AUTH_USER_MODEL = "accounts.User"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
+# Authentication routes (accounts/urls.py, namespace "accounts").
+# @login_required sends guests to LOGIN_URL. Post-login redirects are decided
+# by role in accounts.views.get_role_home_url().
+LOGIN_URL = "accounts:login"
+LOGOUT_REDIRECT_URL = "accounts:login"
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -87,18 +93,19 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
+# The custom PasswordStrengthValidator enforces the Phase 3 rule (8+ chars,
+# uppercase, lowercase, digit). It replaces Django's MinimumLengthValidator and
+# NumericPasswordValidator, which it already covers. The similarity and
+# common-password checks are kept as extra server-side protection.
 AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'accounts.validators.PasswordStrengthValidator',
+    },
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
 

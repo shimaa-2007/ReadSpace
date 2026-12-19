@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log In | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/2-Authentication.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section aria-labelledby="login-heading">
+    <h1 id="login-heading">Welcome back</h1>
+    <p>Log in to continue to the library.</p>
+
+    <form id="login-form" method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <div>
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+
+      <div>
+        <label class="show-password" for="show-password">
+          <input type="checkbox" id="show-password">
+          Show password
+        </label>
+      </div>
+
+      <button type="submit">Log in</button>
+    </form>
+  </section>
+
+  <p>Don't have an account? <a href="{% url 'accounts:signup' %}">Sign up</a></p>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/validation.js' %}"></script>
+  <script src="{% static 'js/password-toggle.js' %}"></script>
+  <script src="{% static 'js/login.js' %}"></script>
+{% endblock %}

@@ -3,6 +3,7 @@
 **Project 2 | Online Library | 2026–2027, 1st Semester**  
 **Deadline:** Wednesday 23/12/2026, 10:00 PM  
 **Scope:** Phase 3 requirements for Project 2 only. The supplied Phase 3 PDF is authoritative; this plan does not add requirements from Projects 1, 3, or 4.
+**Status update:** Member 1 account work reviewed on branch `feat/member1-accounts-auth` on 2026-12-19.
 
 ## Completed Work Audit (Member 1 Baseline — Excluding Git/GitHub/PRs)
 
@@ -10,36 +11,38 @@ This audit describes the files present in the repository at the time of review. 
 
 | Area | Implemented now | Still missing or incomplete |
 |---|---|---|
-| `config/` | `settings.py` uses SQLite at `db.sqlite3`, installs Django's built-in apps plus `accounts` and `library`, configures the top-level `templates/` directory, static files, messages, `AUTH_USER_MODEL = "accounts.User"`, and `SESSION_EXPIRE_AT_BROWSER_CLOSE = True`. `DEBUG = True` is set, which the PDF permits for this course. | `urls.py` exposes only Django admin; no project home, account, library, or named project routes. The password validator list has Django's defaults but not the required custom strength validator. Confirm that pinned Django 6.1.4 is the version announced by the TA. |
-| `accounts/` | `User` extends `AbstractUser`, has `user`/`admin` `TextChoices`, defaults to `user`, and has `__str__`. An initial migration exists. | No `forms.py` or `urls.py`; `views.py` is a stub; `admin.py` does not register `User`; `tests.py` is a stub. Username/email Phase 3 validation and case-insensitive uniqueness, signup/login/logout, role-based redirect/access control, and the username/email AJAX endpoints are not implemented. |
+| `config/` | `settings.py` uses SQLite at `db.sqlite3`, installs Django's built-in apps plus `accounts` and `library`, configures the top-level `templates/` directory and static files, sets `AUTH_USER_MODEL = "accounts.User"`, `SESSION_EXPIRE_AT_BROWSER_CLOSE = True`, `LOGIN_URL`, and `LOGOUT_REDIRECT_URL`, and registers the custom password-strength validator. `DEBUG = True` is set, which the PDF permits for this course. `urls.py` now includes the named account URL namespace as well as Django admin. | Project home and library routes are still missing. Confirm that pinned Django 6.1.4 is the version announced by the TA. |
+| `accounts/` | `User` extends `AbstractUser`, has `user`/`admin` `TextChoices`, and `__str__`; username max/min/regex and case-insensitive username/email database constraints are implemented. `SignUpForm`, `LoginForm`, signup/login/POST logout views, role redirects, authenticated-user redirects, boolean-only username/email availability endpoints, account URL names, admin registration, and the custom password-strength validator are present. Account templates and account JS were added/refactored. Follow-up migration `0002_user_signup_rules` is applied in the current database. `accounts/tests.py` covers the requested auth/validation/endpoint cases and related template/client hygiene. | No remaining Member 1 account feature is known from the reviewed scope. The role-home destinations depend on the library URL names `library:book_list` and `library:admin_book_list`, which Members 3/4 must provide. |
 | `library/` | `Book` has title (max 100, minimum 2), author (letters/spaces/dots/hyphens regex), five categories, description (max 500, minimum 20), Available/Borrowed status choices, nullable borrower/date, and `__str__`. The current borrower FK uses `SET_NULL`. An initial migration exists. | `views.py` is a stub; no `forms.py` or `urls.py`; `admin.py` does not register `Book`; `tests.py` is a stub. All catalogue, detail, admin CRUD, search, borrow, return, delete, and server-side authorization behavior is absent. The chosen borrower `on_delete` policy needs to be reviewed and justified in `README.txt`. |
-| `templates/` | `base.html` loads the shared CSS, includes `_navbar.html`, renders Django messages, and provides content/CSS/JS blocks. `_navbar.html` shows a username/role and has a POST logout form with `{% csrf_token %}`. | These are the only two templates. Navbar links and logout action are hard-coded paths, not `{% url %}` names; it does not branch on role. There are no home, signup, login, catalogue, detail, borrowed-books, admin-list, book-form, or delete-confirmation templates. |
-| `static/` | CSS exists for home, authentication, catalogue, detail, borrowed books, admin dashboard, add/edit book, and shared styling; three image assets exist. Ten JS files exist: `add-edit-book.js`, `admin-dashboard.js`, `book-details.js`, `catalogue.js`, `home.js`, `login.js`, `my-borrowed-books.js`, `password-toggle.js`, `signup.js`, and `validation.js`. | The current JS is still coupled to browser-side data/session helpers (`getAll`, `find`, `getById`, `insert`, `update`, `remove`, `getSession`, `setSession`) and pre-Django page DOM/URLs. `validation.js` checks stored username/email by calling `getAll`; `signup.js` creates a hard-coded default admin and inserts users. Replace these behaviors with Django-rendered database data, server endpoints, and session/auth behavior. Retain JS only for Phase 2 client validation and permitted interface behavior; carry forward Phase 2 validation rules once the Phase 2 brief is checked. No `storage.js`, `auth.js`, or `nav.js` files are present in the current inventory. |
+| `templates/` | `base.html` loads shared CSS, includes `_navbar.html`, renders Django messages, and provides content/CSS/JS blocks. New `accounts/signup.html` and `accounts/login.html` extend the base, use named account URLs and CSRF tokens, show field errors, and load external static scripts. | The navbar still uses literal paths and does not branch by role. There are no home or library-page templates yet. |
+| `static/` | Existing CSS covers home, authentication, catalogue, detail, borrowed books, admin dashboard, add/edit book, and shared styling; three image assets exist. Account `signup.js`, `login.js`, `validation.js`, and `password-toggle.js` now submit to Django, fetch username/email availability, use `setCustomValidity`, and do not read/write browser storage or create accounts. | Non-account library scripts still contain Phase 2 helper callsites such as `getSession`, `getAll`, `getById`, `insert`, `update`, and `remove`; Member 5 must replace/retire their browser-data behavior when integrating library templates. No `storage.js`, `auth.js`, or `nav.js` files are present in the current inventory. |
 | `manage.py` | Django management entry point is present. | No code gap identified in this file. |
 | `requirements.txt` | Pins Django 6.1.4 and its listed dependencies (`asgiref`, `sqlparse`, `tzdata`); no third-party Django app is listed. | Confirm Django pin against TA instructions before final delivery; do not add third-party Django packages. |
-| `db.sqlite3` | Database file exists (139,264 bytes at audit). `showmigrations` reports the existing `accounts`, `library`, and Django migrations applied. ORM inspection found 0 users, 0 superusers, and 0 books. | No demo superuser, admin-role account, user-role account, or books are present. Populate demo data through the site or Django admin after implementation; do not hard-code it. |
+| `db.sqlite3` | Database file exists. `accounts.0001_initial`, `accounts.0002_user_signup_rules`, `library.0001_initial`, and Django migrations are applied after running `migrate`. ORM inspection before the account migration found 0 users, 0 superusers, and 0 books; the account tests use a separate test database. | No demo superuser, admin-role account, user-role account, or books have been added. Populate demo data through the site or Django admin after implementation; do not hard-code it. |
 | `.gitignore` | Ignores virtual environments, `__pycache__`, Python bytecode, SQLite journal/WAL files, `.vscode`, and `.env`. | Retain `db.sqlite3` in the submitted project as required by the PDF; it is not ignored by the current rules. |
 
-**Checks actually run:** `python manage.py check` passed with no issues; `showmigrations` showed all current migrations applied; `makemigrations --check --dry-run` reported no model/migration drift. These checks do not prove a clean-copy migration or a completed Phase 3 flow.
+**Checks actually run on this branch:** `python manage.py check` passed with no issues; `python manage.py makemigrations --check --dry-run` reported no changes; `python manage.py migrate` applied `accounts.0002_user_signup_rules`; `python manage.py test accounts` passed all 52 tests. The account source search found no raw SQL/direct `sqlite3`/`mark_safe` use; the account templates have no `novalidate` or inline scripts; account JS has no browser-storage API access. The only `<script>` tags in account templates load external files. These checks do not prove a clean-copy migration or a completed Phase 3 library flow. Library JS still has legacy data/session helper callsites noted above.
 
 ## 6-Member Work Split (Fairness & Balance)
 
 All work below is technical or a required Phase 3 deliverable. Member 1's workload includes the completed non-Git baseline above **and** new implementation/testing. Git/GitHub/PR responsibilities are excluded from all workload comparisons.
 
-### Member 1 — Baseline + accounts/authentication
+### Member 1 — Baseline + accounts/authentication (Implemented and tested)
 
 **Baseline credit:** Take ownership of the audited existing `config/`, `accounts/`, `library/` starting point, templates, CSS/JS assets, migrations, database, and project entry/configuration work listed above. This is code/product baseline only, not repository-management work.
 
-**Additional implementation and tests:**
+**Implemented on the current branch:**
 
-- Own `accounts/models.py` and its follow-up migration(s): finish the custom `User` rules, including a signup username limit of 20, role choices limited to `user`/`admin`, and case-insensitive username/email uniqueness. Preserve an appropriate database constraint for email uniqueness, and ensure signup never grants `is_staff` or `is_superuser`.
-- Own `accounts/validators.py` and the relevant `config/settings.py` changes: add the required password-strength validator (at least 8 characters, uppercase, lowercase, and digit) to `AUTH_PASSWORD_VALIDATORS`; retain SQLite, `AUTH_USER_MODEL = 'accounts.User'`, and browser-close session expiry.
-- Create `accounts/forms.py`: a `UserCreationForm` subclass with username (minimum 3; letters/digits/underscore), required email, case-insensitive uniqueness checks, password match, and only the two allowed role choices; use `AuthenticationForm` for login. Use Django field validators and `clean_<field>()`/`clean()` where appropriate.
-- Implement `accounts/views.py` and create `accounts/urls.py`: signup, login, POST-only logout, redirects by role, redirect already-authenticated visitors away from signup/login, generic failed-login message, and success/failure messages with redirect-after-success (PRG).
-- Add username and email availability endpoints returning only `JsonResponse({'taken': True})` or `JsonResponse({'taken': False})`; add the corresponding URL names. The client must still rely on server validation at submission.
-- Create `templates/accounts/signup.html` and `templates/accounts/login.html`. Use named `{% url %}` links/actions, `{% csrf_token %}` in POST forms, field-local `{{ field.errors }}`, and preserve bound values after errors.
-- Own and test `static/js/signup.js`, `login.js`, `validation.js`, and `password-toggle.js`: remove browser-store lookups and hard-coded account creation; make availability checks use `fetch()` and `setCustomValidity`; maintain input/change/submit validation behavior without inline scripts or data storage.
-- Expand `accounts/tests.py` for signup validation/role restrictions, case-insensitive checks, AJAX response shape, generic login failure, redirects, logout method, and no privilege escalation.
+- `accounts/models.py` and `accounts/migrations/0002_user_signup_rules.py` implement signup username constraints, role choices, case-insensitive username/email constraints, and the valid-role database check; the follow-up migration has been applied locally.
+- `accounts/validators.py` and `config/settings.py` register the required strength validator and retain SQLite, `AUTH_USER_MODEL`, and browser-close session expiry.
+- `accounts/forms.py` supplies the `UserCreationForm` subclass, server-side validators/clean hooks, role restriction, privilege-safe save, and generic-error `AuthenticationForm`.
+- `accounts/views.py`, `accounts/urls.py`, and `config/urls.py` implement signup/login/POST logout, role-based redirects, authenticated-user redirects, generic login errors, and username/email availability JSON endpoints.
+- `templates/accounts/signup.html` and `templates/accounts/login.html` use named URLs, CSRF tokens, field errors, and external scripts.
+- Account `static/js/` performs HTML5/client validation, password comparison, fetch-based availability checks, and password visibility only; it has no account persistence/session code.
+- `accounts/admin.py` registers the custom user for Django admin inspection.
+- `accounts/tests.py` verifies signup field rules, allowed roles, password strength/matching/hashing, no staff/superuser escalation, case-insensitive uniqueness and AJAX results, generic login errors, redirects, authenticated-user redirects, browser-close session cookie behavior, POST-only/CSRF logout, and account template/JS hygiene.
+
+**Verification:** `python manage.py check` passed; `makemigrations --check --dry-run` reported no changes; `migrate` applied the pending account migration; `python manage.py test accounts` passed **52 tests**. Account source/template/JS hygiene searches found no raw SQL/direct `sqlite3`, unsafe rendering, `novalidate`, inline scripts, or browser-storage access. Live browser behavior and DevTools bypass remain for the final demonstration.
 
 **Workload balance:** This member's existing baseline is not treated as finished Phase 3 work. The additional account feature is a full model/form/view/URL/template/client-validation/test slice and is intended to make Member 1's total at least comparable to each other member's implementation plus verification scope.
 
@@ -51,6 +54,7 @@ All work below is technical or a required Phase 3 deliverable. Member 1's worklo
 - Register `Book` in `library/admin.py`; Django admin is for inspection and does not replace the role-protected project admin pages.
 - Add the necessary `library/migrations/` migration(s) without rewriting already-applied migrations. Ensure the database changes follow the model.
 - Expand `library/tests.py` or a focused `library/tests_models_forms.py` for field limits, author validation, allowed categories/status, excluded non-user-set fields, and form errors.
+- **Cross-member follow-up/check:** keep the existing custom `accounts.User` relationship via `settings.AUTH_USER_MODEL`; apply Library migrations after `accounts.0002_user_signup_rules` and rerun `makemigrations --check --dry-run` plus model/form tests. Confirm `Book` admin registration works with the custom user admin.
 
 ### Member 3 — Shared authorization/search helpers and user library flows
 
@@ -60,6 +64,7 @@ All work below is technical or a required Phase 3 deliverable. Member 1's worklo
 - Own `library/urls.py` as the single owner of project library route declarations; name every route and use `<pk>` in detail/edit/delete paths. Include the admin view functions supplied by Member 4 without duplicating URL patterns.
 - Ensure every personal action is POST with CSRF protection, validates the id/permission/current state server-side, changes data only after the check, then redirects with a Django message. Keep database status and borrower/date transitions consistent.
 - Add user-flow tests in `library/tests_user.py` (or the agreed test module): guest/wrong-role access, unknown ids, three-filter combination, race-safe borrow result handling, borrowed-by-other return rejection, and successful return clearing borrower/date.
+- **Cross-member follow-up/check:** expose the exact `library:book_list` URL name expected by Member 1's user login redirect; add `library:admin_book_list` with Member 4, then verify both redirects against real routes. Run account and library tests together after integrating the views.
 
 ### Member 4 — Admin book management
 
@@ -68,6 +73,7 @@ All work below is technical or a required Phase 3 deliverable. Member 1's worklo
 - For a Borrowed book, refuse deletion and show why without opening a confirmation dialog. For an Available book, show a confirmation page naming the book and warning that deletion is permanent/cannot be undone; delete only on POST after checking admin permission and current state. Redirect after successful POST with a message.
 - Create `templates/library/admin_book_list.html`, `templates/library/book_form.html`, and `templates/library/book_delete_confirm.html` (coordinate the exact include/block conventions with Member 5). Include field errors, CSRF tokens, named URL reversals, messages, and no unsafe rendering of user input.
 - Add admin-flow tests in `library/tests_admin.py`: role denial, create/edit, status/borrower tampering, confirmation GET vs POST, borrowed-book refusal/no dialog path, and available-book deletion.
+- **Cross-member follow-up/check:** expose `library:admin_book_list` for Member 1's admin login redirect. Authorize by the Project 2 `role == 'admin'` rule, not Django `is_staff`/`is_superuser`; verify role-denial and tampered status/borrower tests after connecting the shared BookForm.
 
 ### Member 5 — Shared and user-facing templates, CSS, client behavior
 
@@ -77,6 +83,7 @@ All work below is technical or a required Phase 3 deliverable. Member 1's worklo
 - Keep Phase 2 client-side validation rules after checking the Phase 2 brief: use HTML5 attributes where they apply; for checks needing JS use `setCustomValidity`, input/change/submit events, and `:valid`/`:invalid` styling. Do not use `novalidate`. Ensure server-rendered errors and Django messages are styled consistently.
 - Use Django autoescaping; never apply `|safe` or `mark_safe` to user-provided text. Use templates and form widgets rather than JS-generated database records.
 - Validate the templates against the named URL and view contracts before merge; coordinate with Members 1–4 instead of independently editing their Python-owned files.
+- **Cross-member follow-up/check:** keep the completed account pages/scripts intact while converting the remaining library JS callsites (`getSession`, `getAll`, `getById`, `insert`, `update`, `remove`) to server-rendered data and POST forms. Update the shared navbar to named URL reversals and role branches; ensure no library page uses inline scripts or storage APIs.
 
 ### Member 6 — Integration, demo data, README, cover page, and clean-copy delivery
 
@@ -86,6 +93,7 @@ All work below is technical or a required Phase 3 deliverable. Member 1's worklo
 - Create root `README.txt` with clean-copy run steps; demo superuser/admin/user logins; models, fields, relationships and `on_delete` justifications; named URL list; client-side and server-side validation rules and where each lives (field declaration, validator, or clean hook); and every assumption the team adds.
 - Update the team cover page with student names, IDs, group number, project name, and project number. The PDF/repository does not specify a cover-page filename or format; update the team's existing cover-page source and confirm its format with the team.
 - Prepare and inspect the final archive named `LeaderID_ProjectNumber_TAName_3.zip` or `.rar`. Include the required project files, `README.txt`, updated cover page, and demo `db.sqlite3`; exclude the virtual environment and all `__pycache__` directories. Verify the archive name against the actual leader ID, project number, and TA name rather than guessing those values.
+- **Cross-member follow-up/check:** record Member 1's account validation and named URLs in `README.txt`; start the clean-copy verification with both account migrations, then the Library migrations. The current local DB has the account migration applied but no demo accounts/books; clean-copy startup, demo credentials, persisted demo data, final URL inventory, and archive contents are not yet verified.
 
 ### Shared acceptance rules (all six members)
 
