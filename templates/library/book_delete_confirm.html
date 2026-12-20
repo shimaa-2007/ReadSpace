@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Book | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/7-admin-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="dashboard-header">
+    <div class="container">
+      <h1>Delete book</h1>
+      <p>Please confirm before continuing.</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="container">
+      <div class="confirm-dialog" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-warning">
+        <h3 id="delete-heading">Delete "{{ book.title }}"?</h3>
+        <p>
+          You are about to delete <strong>{{ book.title }}</strong>
+          by {{ book.author }} ({{ book.category }}).
+        </p>
+        <p id="delete-warning">
+          This book will be deleted permanently. This action can't be undone.
+        </p>
+
+        <form method="post" action="{% url 'library:book_delete' book.pk %}">
+          {% csrf_token %}
+          <div class="dialog-actions">
+            <a class="btn btn-outline" href="{% url 'library:admin_book_list' %}">Cancel</a>
+            <button class="btn btn-danger" type="submit">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

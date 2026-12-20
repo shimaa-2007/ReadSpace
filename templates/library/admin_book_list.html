@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manage Books | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/7-admin-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="dashboard-header">
+    <div class="container">
+      <h1>Manage books</h1>
+      <p>Add, edit and remove the copies in the library.</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="book-list-heading">
+    <div class="container">
+      <div class="book-list-heading">
+        <h2 id="book-list-heading">All books</h2>
+        <a class="btn btn-primary" href="{% url 'library:book_create' %}">Add book</a>
+      </div>
+
+      <form class="dashboard-search" method="get" action="{% url 'library:admin_book_list' %}">
+        <div class="search-field">
+          <label for="{{ form.title.id_for_label }}">Title</label>
+          {{ form.title }}
+          {{ form.title.errors }}
+        </div>
+
+        <div class="search-field">
+          <label for="{{ form.author.id_for_label }}">Author</label>
+          {{ form.author }}
+          {{ form.author.errors }}
+        </div>
+
+        <div class="search-field">
+          <label for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+          {{ form.category.errors }}
+        </div>
+
+        <div class="search-buttons">
+          <button class="btn btn-primary" type="submit">Search</button>
+          <a class="btn btn-outline" href="{% url 'library:admin_book_list' %}">Clear</a>
+        </div>
+      </form>
+
+      <p class="result-count">{{ result_count }} book{{ result_count|pluralize }} found</p>
+
+      {% if books %}
+        <div class="table-wrap">
+          <table class="book-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Title</th>
+                <th scope="col">Author</th>
+                <th scope="col">Category</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col">Borrowed by</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for book in books %}
+                <tr>
+                  <td>#{{ book.pk|stringformat:"03d" }}</td>
+                  <td>{{ book.title }}</td>
+                  <td>{{ book.author }}</td>
+                  <td>{{ book.category }}</td>
+                  <td class="book-description">{{ book.description|truncatechars:120 }}</td>
+                  <td><span class="status {{ book.status|lower }}">{{ book.status }}</span></td>
+                  <td>{% if book.borrowed_by %}{{ book.borrowed_by.username }}{% else %}-{% endif %}</td>
+                  <td class="book-actions">
+                    <a href="{% url 'library:book_edit' book.pk %}" aria-label="Edit {{ book.title }}">Edit</a>
+                    <a class="delete-action" href="{% url 'library:book_delete' book.pk %}" aria-label="Delete {{ book.title }}">Delete</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No books found</h3>
+          {% if form.errors %}
+            <p>Fix the search filters above and search again.</p>
+          {% elif has_filters %}
+            <p>No book matches these filters. <a href="{% url 'library:admin_book_list' %}">Clear the filters</a> to see every book.</p>
+          {% else %}
+            <p>The library has no books yet. <a href="{% url 'library:book_create' %}">Add the first book</a>.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

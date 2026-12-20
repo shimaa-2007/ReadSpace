@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if book %}Edit Book{% else %}Add Book{% endif %} | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/7-admin-dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/8-add-edit-book.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="dashboard-header">
+    <div class="container">
+      <h1 id="book-form-heading">{% if book %}Edit book{% else %}Add a new book{% endif %}</h1>
+      <p>{% if book %}Change the details of this copy.{% else %}Each book you add is one borrowable copy.{% endif %}</p>
+    </div>
+  </section>
+
+  <section class="book-form" aria-labelledby="book-form-heading">
+    <form method="post"
+          action="{% if book %}{% url 'library:book_edit' book.pk %}{% else %}{% url 'library:book_create' %}{% endif %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      {% if book %}
+        {# Read-only: the id, status and borrower are never part of the form. #}
+        <div>
+          <label for="book-id">Book ID</label>
+          <input type="text" id="book-id" value="#{{ book.pk|stringformat:'03d' }}" disabled>
+        </div>
+
+        <div>
+          <p>
+            Current status:
+            <span class="status {{ book.status|lower }}">{{ book.status }}</span>
+            {% if book.borrowed_by %}(borrowed by {{ book.borrowed_by.username }}){% endif %}
+          </p>
+          <small>Status and borrower can't be changed here.</small>
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="{{ form.title.id_for_label }}">Title *</label>
+        {{ form.title }}
+        <small>2 to 100 characters.</small>
+        {{ form.title.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.author.id_for_label }}">Author *</label>
+        {{ form.author }}
+        <small>Letters, spaces, dots and hyphens only.</small>
+        {{ form.author.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.category.id_for_label }}">Category *</label>
+        {{ form.category }}
+        {{ form.category.errors }}
+      </div>
+
+      <div>
+        <label for="{{ form.description.id_for_label }}">Description *</label>
+        {{ form.description }}
+        <small>20 to 500 characters.</small>
+        {{ form.description.errors }}
+      </div>
+
+      <div>
+        <button type="submit">{% if book %}Save changes{% else %}Add book{% endif %}</button>
+        <a href="{% url 'library:admin_book_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  {# Member 5: load the converted client-side validation script for this form here. #}
+{% endblock %}
