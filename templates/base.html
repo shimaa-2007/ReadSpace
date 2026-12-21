@@ -5,21 +5,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Online Library{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
   {% include "_navbar.html" %}
-  {% if messages %}
-    <ul class="messages">
-      {% for message in messages %}
-        <li class="{{ message.tags }}">{{ message }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
   <main>
+    {% if messages %}
+      <div class="container">
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div>
+        <div class="logo">
+          <a href="{% url 'library:home' %}">📖 ReadSpace</a>
+        </div>
+        <p>A simple online library to search, borrow, and manage books.</p>
+      </div>
+
+      <div>
+        <h3>Explore</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'library:home' %}">Home</a></li>
+          {% if not user.is_authenticated or user.role == "user" %}
+            <li><a href="{% url 'library:book_list' %}">Catalogue</a></li>
+            <li><a href="{% url 'library:my_books' %}">My borrowed books</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      {% if not user.is_authenticated %}
+        <div>
+          <h3>Account</h3>
+          <ul class="footer-links">
+            <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+            <li><a href="{% url 'accounts:signup' %}">Sign up</a></li>
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+
+    <p class="footer-bottom">
+      &copy; 2026 ReadSpace. Web Technology Project.
+    </p>
+  </footer>
+
   {% block extra_js %}{% endblock %}
 </body>
 </html>

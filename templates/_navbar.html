@@ -1,13 +1,44 @@
-<nav class="navbar">
-  <a href="/">Online Library</a>
-  {% if user.is_authenticated %}
-    <span>{{ user.username }} ({{ user.role }})</span>
-    <form method="post" action="/accounts/logout/" style="display:inline;">
-      {% csrf_token %}
-      <button type="submit">Logout</button>
-    </form>
-  {% else %}
-    <a href="/accounts/login/">Login</a>
-    <a href="/accounts/signup/">Sign up</a>
-  {% endif %}
-</nav>
+<header class="navbar">
+  <div class="container">
+    <div class="logo">
+      <a href="{% url 'library:home' %}">📖 ReadSpace</a>
+    </div>
+
+    <nav>
+      <ul class="nav-links">
+        <li>
+          <a href="{% url 'library:home' %}"{% if request.resolver_match.view_name == "library:home" %} class="active"{% endif %}>Home</a>
+        </li>
+
+        {% if user.is_authenticated %}
+          {% if user.role == "admin" %}
+            <li>
+              <a href="{% url 'library:admin_book_list' %}"{% if request.resolver_match.view_name == "library:admin_book_list" %} class="active"{% endif %}>Book List</a>
+            </li>
+            <li>
+              <a href="{% url 'library:book_create' %}"{% if request.resolver_match.view_name == "library:book_create" %} class="active"{% endif %}>Add Book</a>
+            </li>
+          {% else %}
+            <li>
+              <a href="{% url 'library:book_list' %}"{% if request.resolver_match.view_name == "library:book_list" %} class="active"{% endif %}>Catalogue</a>
+            </li>
+            <li>
+              <a href="{% url 'library:my_books' %}"{% if request.resolver_match.view_name == "library:my_books" %} class="active"{% endif %}>My Borrowed Books</a>
+            </li>
+          {% endif %}
+
+          <li><span class="nav-user">👤 {{ user.username }}</span></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary">Log out</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+          <li><a href="{% url 'accounts:signup' %}" class="btn btn-primary">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
