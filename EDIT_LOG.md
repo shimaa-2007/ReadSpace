@@ -1,7 +1,8 @@
 # Edit Log
 
-سجل جميع التعديلات والإضافات على الفرع `feat/phase3-completion`.
+Tracks all changes and additions made on branch `feat/phase3-completion`.
 
-| # | التعديل | الهدف | المكان | تابع لـ Member |
+| # | Change | Purpose | Location | Member |
 |---|---|---|---|---|
-| 1 | إنشاء ملف `EDIT_LOG.md` | توثيق كل تعديل أو إضافة وهدفه ومكانه والعضو المرتبط به أولاً بأول | `EDIT_LOG.md` | Workflow / General |
+| 1 | Added `EDIT_LOG.md` | Track every change, its purpose, location, and owner continuously | `EDIT_LOG.md` | Workflow / General |
+| 2 | Translated `EDIT_LOG.md` to English | Keep all documentation and project work in English | `EDIT_LOG.md` | Workflow / General |
