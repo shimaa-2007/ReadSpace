@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/1-home.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="container">
+      <h1>Your library, online</h1>
+      <p>Browse the catalogue, borrow a copy and keep track of what you are reading.</p>
+
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+          {% if user.role == "admin" %}
+            <a class="btn btn-primary" href="{% url 'library:admin_book_list' %}">Go to dashboard</a>
+            <a class="btn btn-outline" href="{% url 'library:book_create' %}">Add a book</a>
+          {% else %}
+            <a class="btn btn-primary" href="{% url 'library:book_list' %}">Browse books</a>
+            <a class="btn btn-outline" href="{% url 'library:my_books' %}">My borrowed books</a>
+          {% endif %}
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'accounts:signup' %}">Create an account</a>
+          <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">What you can do</h2>
+
+      <div class="features">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🔍</div>
+          <h3>Search the catalogue</h3>
+          <p>Filter by title, author or category to find the book you want.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">📖</div>
+          <h3>Borrow and return</h3>
+          <p>Borrow a copy that is available and return it when you are done.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🗂️</div>
+          <h3>Manage the collection</h3>
+          <p>Administrators add, edit and remove books in the catalogue.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+{% endblock %}

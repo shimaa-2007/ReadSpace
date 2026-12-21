@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Borrowed Books | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/6-borrowed.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">My Borrowed Books</h1>
+
+      <p class="borrowed-count">
+        You have <strong>{{ books|length }}</strong> borrowed book{{ books|length|pluralize }}.
+      </p>
+
+      {% if books %}
+        <ul class="borrowed-list">
+          {% for book in books %}
+            <li class="borrowed-item">
+              <div class="borrowed-cover" aria-hidden="true">{% include "library/_book_cover.html" with category=book.category %}</div>
+
+              <div class="borrowed-info">
+                <span class="book-category">{{ book.get_category_display }}</span>
+                <h3>{{ book.title }}</h3>
+                <p class="book-author">{{ book.author }}</p>
+                <p class="borrowed-meta">Book ID: #{{ book.pk }} &middot; Borrowed on: {{ book.borrow_date|date:"j M Y" }}</p>
+                <span class="status borrowed">Borrowed</span>
+              </div>
+
+              <div class="borrowed-actions">
+                <a class="btn btn-outline" href="{% url 'library:book_detail' book.pk %}">View Details</a>
+                <form method="post" action="{% url 'library:return_book' book.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Return Book</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <h3>No borrowed books</h3>
+          <p>You have not borrowed any books yet.</p>
+          <a class="btn btn-primary" href="{% url 'library:book_list' %}">Browse the catalogue</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

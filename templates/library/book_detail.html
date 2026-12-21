@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ book.title }} | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/4-catalogue.css' %}">
+  <link rel="stylesheet" href="{% static 'css/5-book-details.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <a class="back-link" href="{% url 'library:book_list' %}">&larr; Back to catalogue</a>
+
+      <article class="book-details">
+        <div class="book-cover" aria-hidden="true">{% include "library/_book_cover.html" with category=book.category %}</div>
+
+        <div class="details-content">
+          <span class="book-category">{{ book.get_category_display }}</span>
+          <h1 class="details-title">{{ book.title }}</h1>
+          <p class="book-author">by {{ book.author }}</p>
+
+          <dl class="details-meta">
+            <div>
+              <dt>Book ID</dt>
+              <dd>#{{ book.pk }}</dd>
+            </div>
+            <div>
+              <dt>Author</dt>
+              <dd>{{ book.author }}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd>{{ book.get_category_display }}</dd>
+            </div>
+            <div>
+              <dt>Availability</dt>
+              <dd><span class="status {{ book.status|lower }}">{{ book.get_status_display }}</span></dd>
+            </div>
+          </dl>
+
+          <h2 class="details-subtitle">Description</h2>
+          <p class="details-description">{{ book.description }}</p>
+
+          {% if held_by_me %}
+            <p class="details-description">You borrowed this book on {{ book.borrow_date|date:"j M Y" }}.</p>
+          {% elif book.status == "Borrowed" %}
+            <p class="unavailable-note">This copy is currently borrowed. Please check back later.</p>
+          {% endif %}
+
+          <div class="details-actions">
+            {% if can_borrow %}
+              <form method="post" action="{% url 'library:borrow_book' book.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Borrow This Book</button>
+              </form>
+            {% elif can_return %}
+              <form method="post" action="{% url 'library:return_book' book.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Return This Book</button>
+              </form>
+            {% else %}
+              <button type="button" class="btn btn-primary" disabled>Not Available</button>
+            {% endif %}
+
+            <a class="btn btn-outline" href="{% url 'library:book_list' %}">Back to Catalogue</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+{% endblock %}
