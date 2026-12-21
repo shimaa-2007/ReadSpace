@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Catalogue | ReadSpace{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/4-catalogue.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="catalogue-header">
+    <div class="container">
+      <h1>Explore Our Library</h1>
+      <p>Discover your next favorite book from our collection.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Book Catalogue</h2>
+
+      <form class="search-form" method="get" action="{% url 'library:book_list' %}">
+        <div class="search-group">
+          <label for="{{ form.title.id_for_label }}">Book Title</label>
+          {{ form.title }}
+          {{ form.title.errors }}
+        </div>
+
+        <div class="search-group">
+          <label for="{{ form.author.id_for_label }}">Author</label>
+          {{ form.author }}
+          {{ form.author.errors }}
+        </div>
+
+        <div class="filter-group">
+          <label for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+          {{ form.category.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-outline" href="{% url 'library:book_list' %}">Clear Filters</a>
+      </form>
+
+      <p class="result-count" role="status">{{ result_count }} book{{ result_count|pluralize }} found</p>
+
+      {% if books %}
+        <div class="books-grid">
+          {% for book in books %}
+            <article class="book-card">
+              <div class="book-cover" aria-hidden="true">{% if book.category == "Fiction" %}📕{% elif book.category == "Science" %}📙{% elif book.category == "Technology" %}📘{% elif book.category == "History" %}📚{% elif book.category == "Biography" %}📓{% else %}📖{% endif %}</div>
+              <div class="book-info">
+                <span class="book-category">{{ book.category }}</span>
+                <h3>{{ book.title }}</h3>
+                <p class="book-author">{{ book.author }}</p>
+                <span class="status {{ book.status|lower }}">{{ book.status }}</span>
+                <a class="btn btn-primary" href="{% url 'library:book_detail' book.pk %}">View Details</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No Books Found</h3>
+          {% if has_filters %}
+            <p>No book matches these filters. <a href="{% url 'library:book_list' %}">Clear the filters</a> to see every book.</p>
+          {% else %}
+            <p>The library is empty. Check back when books are added.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
