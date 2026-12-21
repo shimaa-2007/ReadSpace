@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Borrowed Books | ReadSpace{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/4-catalogue.css' %}">
+  <link rel="stylesheet" href="{% static 'css/6-borrowed.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="catalogue-header">
+    <div class="container">
+      <h1>My Borrowed Books</h1>
+      <p>Keep track of the books you are currently reading.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Currently Borrowed</h2>
+
+      <p class="borrowed-count" role="status">
+        You have <strong>{{ books|length }}</strong> borrowed book{{ books|length|pluralize }}.
+      </p>
+
+      {% if books %}
+        <ul class="borrowed-list">
+          {% for book in books %}
+            <li class="borrowed-item">
+              <div class="borrowed-cover" aria-hidden="true">{% if book.category == "Fiction" %}📕{% elif book.category == "Science" %}📙{% elif book.category == "Technology" %}📘{% elif book.category == "History" %}📚{% elif book.category == "Biography" %}📓{% else %}📖{% endif %}</div>
+
+              <div class="borrowed-info">
+                <span class="book-category">{{ book.category }}</span>
+                <h3>{{ book.title }}</h3>
+                <p class="book-author">{{ book.author }}</p>
+                <p class="borrowed-meta">Book ID: #{{ book.pk|stringformat:"03d" }} &middot; Borrowed on: {{ book.borrow_date|date:"j M Y" }}</p>
+                <span class="status borrowed">Borrowed</span>
+              </div>
+
+              <div class="borrowed-actions">
+                <a class="btn btn-outline" href="{% url 'library:book_detail' book.pk %}">View Details</a>
+                <form method="post" action="{% url 'library:return_book' book.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Return Book</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <h3>No Borrowed Books</h3>
+          <p>You haven't borrowed any books yet. Browse the catalogue to find your next read.</p>
+          <a href="{% url 'library:book_list' %}" class="btn btn-primary">Browse Catalogue</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
