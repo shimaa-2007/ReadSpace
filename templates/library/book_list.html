@@ -62,7 +62,9 @@
       {% else %}
         <div class="empty-state">
           <h3>No Books Found</h3>
-          {% if has_filters %}
+          {% if form.errors %}
+            <p>Fix the search filters above and search again.</p>
+          {% elif has_filters %}
             <p>No book matches these filters. <a href="{% url 'library:book_list' %}">Clear the filters</a> to see every book.</p>
           {% else %}
             <p>The library is empty. Check back when books are added.</p>

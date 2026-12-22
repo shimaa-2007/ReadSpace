@@ -69,3 +69,44 @@
     padding: 10px;
     border-radius: 4px;
 }
+
+.book-form small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #5b6b6c;
+}
+
+.book-form .errorlist {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    color: #a12626;
+    background-color: #fdecec;
+    font-size: 0.9rem;
+}
+
+.book-form .errorlist.nonfield {
+    margin: 0 0 15px;
+    text-align: center;
+}
+
+.book-form input:not(:disabled):user-valid,
+.book-form textarea:user-valid,
+.book-form select:valid {
+    border-color: #1f6b3b;
+}
+
+.book-form input:not(:disabled):user-invalid,
+.book-form textarea:user-invalid,
+.book-form select:user-invalid {
+    border-color: #a12626;
+    background-color: #fff8f8;
+}
+
+.book-form input:not(:disabled):user-invalid:focus,
+.book-form textarea:user-invalid:focus,
+.book-form select:user-invalid:focus {
+    outline-color: #a12626;
+}
