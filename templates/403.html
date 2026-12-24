@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden | ReadSpace{% endblock %}
+
+{% block content %}
+  <section class="section error-page" aria-labelledby="error-403-heading">
+    <div class="container">
+      <div class="error-card">
+        <p class="error-code">403</p>
+        <h1 id="error-403-heading">Access Denied</h1>
+        <p class="error-message">
+          You do not have permission to view this page with your current account role.
+        </p>
+
+        <div class="error-actions">
+          <a class="btn btn-primary" href="{% url 'library:home' %}">Back to Home</a>
+          {% if user.is_authenticated %}
+            {% if user.role == "admin" %}
+              <a class="btn btn-outline" href="{% url 'library:admin_book_list' %}">Go to Admin Book List</a>
+            {% else %}
+              <a class="btn btn-outline" href="{% url 'library:book_list' %}">Browse Catalogue</a>
+            {% endif %}
+          {% else %}
+            <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

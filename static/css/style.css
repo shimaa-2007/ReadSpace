@@ -255,3 +255,45 @@ a.pagination-link:hover {
   background-color: #eef3f2;
   cursor: default;
 }
+
+/* Error pages (403 Forbidden) */
+.error-page {
+  padding: 4.5rem 0;
+}
+
+.error-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.error-code {
+  font-family: var(--font-heading);
+  font-size: 3.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.error-card h1 {
+  color: var(--color-primary-dark);
+  margin-bottom: 0.75rem;
+}
+
+.error-message {
+  color: var(--color-text);
+  margin-bottom: 1.75rem;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
