@@ -19,7 +19,9 @@ class BookForm(forms.ModelForm):
             "author": forms.TextInput(attrs={
                 "maxlength": "100",
                 "required": "required",
-                "pattern": "[A-Za-z .-]+",
+                # Hyphen escaped: browsers compile `pattern` with the `v` flag,
+                # where an unescaped "-" in a class is a syntax error.
+                "pattern": r"[A-Za-z .\-]+",
                 "title": "Letters, spaces, dots and hyphens only.",
             }),
             "category": forms.Select(attrs={"required": "required"}),
