@@ -193,12 +193,16 @@ novalidate, |safe, or inline <script> tags. Server validation is final.
 
 5.2 LoginForm (accounts/forms.py, templates/accounts/login.html)
   Client-side (HTML5 attrs + static/js/validation.js, login.js):
-  - username : required + JS whitespace-only check via setCustomValidity
-  - password : required
+  - username    : required + JS whitespace-only check via setCustomValidity
+  - password    : required
+  - remember_me : optional checkbox (not required)
   Server-side:
   - Subclass of AuthenticationForm; returns one generic error message
     ("Invalid username or password.") for both invalid credentials and
     inactive accounts so neither field nor account existence is leaked.
+  - Optional bonus: RoleLoginView.form_valid() calls
+    request.session.set_expiry(settings.SESSION_COOKIE_AGE) when remember_me
+    is checked, or set_expiry(0) otherwise (expiring at browser close).
 
 5.3 BookForm (library/forms.py, templates/library/book_form.html)
   Exposed fields ONLY: title, author, category, description.
@@ -231,6 +235,9 @@ novalidate, |safe, or inline <script> tags. Server validation is final.
     an empty queryset and display field errors with a prompt to fix filters.
   - Valid filters combine with AND chaining, keep entered values in the form,
     and show result count, empty-state message, and a Clear link.
+  - Optional bonus: Paginated at 6 books per page via
+    library.helpers.paginate_queryset() and templates/library/_pagination.html,
+    preserving active GET search filters across page links.
 
 5.5 Action Views (library/views.py, library/admin_views.py, accounts/views.py)
   - borrow_book : POST + CSRF + user role + get_object_or_404.
@@ -277,7 +284,9 @@ novalidate, |safe, or inline <script> tags. Server validation is final.
    conditions when two requests arrive simultaneously.
 7. Session expiry:
    SESSION_EXPIRE_AT_BROWSER_CLOSE = True mirrors Phase 2 sessionStorage
-   behavior by ending the session when the browser closes.
+   behavior by ending the session when the browser closes. Checking the
+   optional "Remember me" box on login overrides this per session via
+   request.session.set_expiry(settings.SESSION_COOKIE_AGE).
 8. Retired Phase 2 files:
    Phase 2 storage.js, auth.js, and nav.js are not present. Unused legacy
    library JS files that referenced client-side storage helpers were removed;

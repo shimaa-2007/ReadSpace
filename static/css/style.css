@@ -143,6 +143,7 @@ a {
   background-color: var(--color-primary-dark);
   color: white;
   padding: 2rem 0 1rem;
+  text-align: left;
 }
 
 .footer .container {
@@ -171,8 +172,10 @@ a {
   gap: 0.5rem;
 }
 .footer-bottom {
-  text-align: center;
-  margin-top: 2rem;
+  width: 90%;
+  max-width: 1100px;
+  text-align: left;
+  margin: 2rem auto 0;
 }
 
 /* Django messages, field errors and the navbar's POST logout button */
@@ -212,4 +215,43 @@ button.btn {
   font-family: inherit;
   font-size: 1rem;
   cursor: pointer;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.pagination-link {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+a.pagination-link:hover {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.pagination-link.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.pagination-link.disabled {
+  color: #8a9a9b;
+  background-color: #eef3f2;
+  cursor: default;
 }

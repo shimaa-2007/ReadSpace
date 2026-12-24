@@ -134,7 +134,12 @@ class SignUpForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    """AuthenticationForm with one generic failure message."""
+    """AuthenticationForm with one generic failure message and optional remember-me."""
+
+    remember_me = forms.BooleanField(
+        label="Remember me",
+        required=False,
+    )
 
     error_messages = {
         "invalid_login": GENERIC_LOGIN_ERROR,

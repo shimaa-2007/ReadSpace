@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.views import LoginView
@@ -68,6 +69,10 @@ class RoleLoginView(LoginView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if form.cleaned_data.get("remember_me"):
+            self.request.session.set_expiry(settings.SESSION_COOKIE_AGE)
+        else:
+            self.request.session.set_expiry(0)
         messages.success(self.request, f"Welcome, {form.get_user().username}!")
         return response
 

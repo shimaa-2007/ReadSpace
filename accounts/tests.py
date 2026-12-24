@@ -363,6 +363,17 @@ class LoginTests(TestCase):
         cookie = response.cookies[settings.SESSION_COOKIE_NAME]
         self.assertEqual(cookie["expires"], "")
         self.assertEqual(cookie["max-age"], "")
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
+
+    @override_settings(SESSION_EXPIRE_AT_BROWSER_CLOSE=True)
+    def test_remember_me_keeps_session_beyond_browser_close(self):
+        response = self.client.post(
+            self.url,
+            {"username": "plain_user", "password": STRONG_PASSWORD, "remember_me": "on"},
+        )
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertFalse(self.client.session.get_expire_at_browser_close())
+        self.assertEqual(int(cookie["max-age"]), settings.SESSION_COOKIE_AGE)
 
 
 class LogoutTests(TestCase):

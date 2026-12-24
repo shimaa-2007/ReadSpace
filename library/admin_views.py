@@ -20,7 +20,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import BookForm, BookSearchForm
-from .helpers import has_active_filters, library_admin_required, search_books
+from .helpers import (
+    has_active_filters,
+    library_admin_required,
+    paginate_queryset,
+    search_books,
+)
 from .models import Book
 
 # The only columns an admin edit is allowed to write. Saving with
@@ -36,9 +41,12 @@ def admin_book_list(request):
     """Page 7: every book with its status and borrower, plus Add/Edit/Delete."""
     form = BookSearchForm(request.GET)
     books = search_books(form)
+    page_obj, page_query = paginate_queryset(request, books)
     context = {
         "form": form,
-        "books": books,
+        "books": page_obj,
+        "page_obj": page_obj,
+        "page_query": page_query,
         "result_count": books.count(),
         "has_filters": has_active_filters(form),
     }
