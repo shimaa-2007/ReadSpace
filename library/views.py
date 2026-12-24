@@ -4,7 +4,12 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import BookSearchForm
-from .helpers import has_active_filters, search_books, user_required
+from .helpers import (
+    has_active_filters,
+    paginate_queryset,
+    search_books,
+    user_required,
+)
 from .models import Book
 
 
@@ -17,9 +22,12 @@ def home(request):
 def book_list(request):
     form = BookSearchForm(request.GET)
     books = search_books(form)
+    page_obj, page_query = paginate_queryset(request, books)
     context = {
         "form": form,
-        "books": books,
+        "books": page_obj,
+        "page_obj": page_obj,
+        "page_query": page_query,
         "result_count": books.count(),
         "has_filters": has_active_filters(form),
     }

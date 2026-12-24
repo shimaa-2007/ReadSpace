@@ -200,6 +200,22 @@ class AdminBookListTests(AdminTestCase):
         self.assertNotContains(response, "<script>alert(1)</script>")
         self.assertContains(response, "&lt;script&gt;alert(1)&lt;/script&gt;")
 
+    def test_admin_list_paginates_and_preserves_filters(self):
+        for idx in range(1, 9):
+            make_book(title=f"Admin Book {idx:02d}", category=Book.Category.SCIENCE)
+
+        url = reverse("library:admin_book_list")
+        page1 = self.client.get(url)
+        self.assertEqual(page1.status_code, 200)
+        self.assertEqual(page1.context["result_count"], 8)
+        self.assertEqual(len(page1.context["books"]), 6)
+        self.assertContains(page1, "?page=2")
+
+        page2 = self.client.get(url, {"category": Book.Category.SCIENCE, "page": 2})
+        self.assertEqual(page2.status_code, 200)
+        self.assertEqual(len(page2.context["books"]), 2)
+        self.assertContains(page2, "category=Science&amp;page=1")
+
 
 class AddBookTests(AdminTestCase):
     def setUp(self):

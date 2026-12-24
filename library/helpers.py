@@ -2,6 +2,7 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 
 from accounts.models import User
 
@@ -43,3 +44,15 @@ def search_books(form):
 
 def has_active_filters(form):
     return form.is_valid() and any(form.cleaned_data.values())
+
+
+BOOKS_PER_PAGE = 6
+
+
+def paginate_queryset(request, queryset, per_page=BOOKS_PER_PAGE):
+    """Return (page_obj, base_querystring) preserving active GET filters."""
+    paginator = Paginator(queryset, per_page)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    query = request.GET.copy()
+    query.pop("page", None)
+    return page_obj, query.urlencode()

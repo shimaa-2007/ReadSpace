@@ -349,9 +349,39 @@ class BorrowAndReturnTests(TestCase):
 class UserTemplateHygieneTests(TestCase):
     def test_user_templates_have_no_unsafe_patterns(self):
         base = Path(settings.BASE_DIR) / "templates" / "library"
-        for name in ("home.html", "book_list.html", "book_detail.html", "my_books.html"):
+        for name in ("home.html", "book_list.html", "book_detail.html", "my_books.html", "_pagination.html"):
             content = (base / name).read_text(encoding="utf-8")
             with self.subTest(template=name):
                 self.assertNotIn("|safe", content)
                 self.assertNotIn("novalidate", content.lower())
                 self.assertNotIn("<script", content.lower())
+
+
+class CataloguePaginationTests(TestCase):
+    def setUp(self):
+        self.user = make_user("reader_page")
+        for idx in range(1, 9):
+            make_book(
+                title=f"Book {idx:02d}",
+                author="Author Name",
+                category=Book.Category.FICTION if idx <= 7 else Book.Category.SCIENCE,
+            )
+        self.client.force_login(self.user)
+
+    def test_catalogue_paginates_and_preserves_search_filters(self):
+        url = reverse("library:book_list")
+        page1 = self.client.get(url)
+        self.assertEqual(page1.status_code, 200)
+        self.assertEqual(page1.context["result_count"], 8)
+        self.assertEqual(len(page1.context["books"]), 6)
+        self.assertContains(page1, "?page=2")
+
+        page2 = self.client.get(url, {"page": 2})
+        self.assertEqual(page2.status_code, 200)
+        self.assertEqual(len(page2.context["books"]), 2)
+
+        filtered = self.client.get(url, {"category": Book.Category.FICTION, "page": 2})
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.context["result_count"], 7)
+        self.assertEqual(len(filtered.context["books"]), 1)
+        self.assertContains(filtered, "category=Fiction&amp;page=1")
