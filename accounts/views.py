@@ -76,10 +76,6 @@ class RoleLoginView(LoginView):
         messages.success(self.request, f"Welcome, {form.get_user().username}!")
         return response
 
-    def form_invalid(self, form):
-        messages.error(self.request, "Login failed. Please try again.")
-        return super().form_invalid(form)
-
 
 @require_POST
 def logout_view(request):
