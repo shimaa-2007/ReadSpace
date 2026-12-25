@@ -1,13 +1,12 @@
 # ReadSpace — Online Library
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-PythonAnywhere-2f5d62?style=for-the-badge&logo=pythonanywhere&logoColor=white)](https://shimaa2007.pythonanywhere.com/)
+
 ![Course](https://img.shields.io/badge/Course-IS231%20Web%20Technology-2f5d62)
 ![Phase](https://img.shields.io/badge/Phase-3%20%7C%20Project%202-1f4044)
 ![Django](https://img.shields.io/badge/Django-6.1.4-092e20?logo=django&logoColor=white)
 ![Database](https://img.shields.io/badge/Database-SQLite-003b57?logo=sqlite&logoColor=white)
 ![Frontend](https://img.shields.io/badge/Frontend-Plain%20HTML%20%2F%20CSS%20%2F%20Vanilla%20JS-4a5568)
-
-> **IS231 Web Technology** · **2026–2027, 1st Semester** · **Phase 3** · **Project 2: Online Library**  
-> Plain-text submission copy is preserved unchanged in [`README.txt`](README.txt).
 
 ---
 
